@@ -62,3 +62,19 @@ is submitted through Search Console instead.
 - **Working hours:** `data-start="10" data-end="22"` on the Working hours panel (IST, 24-hour).
 - **Case studies and experience:** plain HTML in the `#work` and `#experience` sections.
 - After editing, update `dateModified` in the JSON-LD and `<lastmod>` in `sitemap.xml`.
+
+## Credits
+
+Designed and built by Jaydeep Mor, with AI assistance from
+[Claude Code](https://claude.com/claude-code) for research, design and code.
+
+## License
+
+The code (HTML structure, CSS and JavaScript) is released under the [MIT License](LICENSE),
+so feel free to reuse it for your own site.
+
+The written content, case studies, career history, name and images are © 2026 Jaydeep Mor,
+all rights reserved, and are not covered by the MIT License. Please replace them with your own.
+
+The Archivo font is by Omnibus-Type and is used under the
+[SIL Open Font License 1.1](https://openfontlicense.org).
