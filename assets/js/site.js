@@ -262,17 +262,15 @@
         return;
       }
 
-      var data = {};
-      new FormData(form).forEach(function (value, key) { data[key] = value; });
-      delete data.botcheck;
-      data.access_key = accessKey;
-      data.subject = "New inquiry from " + data.name + (data.service ? " (" + data.service + ")" : "");
-      data.from_name = "Consultancy site";
+      var raw = {};
+      new FormData(form).forEach(function (value, key) { raw[key] = String(value).trim(); });
 
-      if (captchaLoaded && "h-captcha-response" in data && !data["h-captcha-response"]) {
+      if (captchaLoaded && "h-captcha-response" in raw && !raw["h-captcha-response"]) {
         setStatus("error", "Complete the “I am human” check above the button, then send again.");
         return;
       }
+
+      var data = buildPayload(raw);
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Sending…";
@@ -285,7 +283,7 @@
         .then(function (res) { return res.json().then(function (json) { return { ok: res.ok, json: json }; }); })
         .then(function (r) {
           if (r.ok && r.json.success) {
-            var email = data.email;
+            var email = raw.email;
             form.reset();
             if (window.hcaptcha) { try { window.hcaptcha.reset(); } catch (_) {} }
             setStatus("success",
@@ -305,6 +303,47 @@
           submitBtn.textContent = "Send inquiry";
         });
     });
+  }
+
+  /*
+   * Web3Forms prints each field as "key: value" in the notification email, in the
+   * order sent. So: readable labels as keys, a deliberate order, empty fields left
+   * out, and the reply-to set explicitly so "Reply" in Gmail goes to the client.
+   */
+  function buildPayload(raw) {
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {}
+    var now = new Date();
+    var istTime = now.toLocaleString("en-GB", {
+      timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }) + " IST";
+
+    var topic = raw.service || "Project inquiry";
+    var who = raw.name + (raw.company ? ", " + raw.company : "");
+
+    var payload = {
+      access_key: form.dataset.accessKey,
+      subject: topic + " from " + who,
+      from_name: "Website inquiry",
+      replyto: raw.email
+    };
+
+    var fields = [
+      ["Name", raw.name],
+      ["Email", raw.email],
+      ["Company or website", raw.company],
+      ["Looking for", raw.service],
+      ["Timeline", raw.timeline],
+      ["Budget", raw.budget],
+      ["Project details", raw.message],
+      ["Received", istTime],
+      ["Client time zone", tz ? tz.replace(/_/g, " ") : ""]
+    ];
+    fields.forEach(function (f) { if (f[1]) payload[f[0]] = f[1]; });
+
+    if (raw["h-captcha-response"]) payload["h-captcha-response"] = raw["h-captcha-response"];
+    return payload;
   }
 
   function escapeHtml(s) {
